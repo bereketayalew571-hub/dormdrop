@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DormDrop — የሱፐርማርኬት ትዕዛዝ ማስገቢያ</title>
+  <style>
+    :root {
+      --bg-primary: #07090e;
+      --bg-card: #0c1018;
+      --bg-card-elevated: #111724;
+      --gold: #f59e0b;
+      --gold-bright: #fbbf24;
+      --gold-glow: rgba(245, 158, 11, 0.25);
+      --gold-soft: rgba(245, 158, 11, 0.13);
+      --border-gold: rgba(245, 158, 11, 0.34);
+      --border-muted: rgba(148, 163, 184, 0.15);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --cursor-x: 50%;
+      --cursor-y: 25%;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(620px circle at var(--cursor-x) var(--cursor-y), rgba(251, 191, 36, 0.14), transparent 55%),
+        radial-gradient(circle at 75% 18%, rgba(245, 158, 11, 0.11), transparent 42%),
+        radial-gradient(circle at 15% 5%, rgba(251, 191, 36, 0.07), transparent 36%),
+        var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .cursor-light {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background: radial-gradient(
+        260px circle at var(--cursor-x) var(--cursor-y),
+        rgba(251, 191, 36, 0.16),
+        rgba(245, 158, 11, 0.05) 45%,
+        transparent 75%
+      );
+      transition: opacity 0.25s ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Top Header */
+    .topbar {
+      border-bottom: 1px solid var(--border-muted);
+      background: rgba(7, 9, 14, 0.88);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dd-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1.5px solid #f59e0b;
+      color: #fbbf24;
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: -0.03em;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.22);
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .campus-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .brand-tagline {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 1px solid var(--border-muted);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--border-gold);
+      background: var(--bg-card-elevated);
+    }
+
+    .nav-btn.primary {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #07090e;
+      border-color: transparent;
+      box-shadow: 0 4px 16px var(--gold-glow);
+    }
+
+    /* Step Strip */
+    .step-strip-wrap {
+      max-width: 1180px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+
+    .step-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(12, 16, 24, 0.75);
+      border: 1px solid var(--border-muted);
+    }
+
+    .step-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .step-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      color: var(--text-secondary);
+    }
+
+    .step-item.active {
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      border: 1px solid var(--border-gold);
+      font-weight: 700;
+    }
+
+    .live-sync-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .dot-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+
+    /* Main Content */
+    .page-wrap {
+      position: relative;
+      z-index: 10;
+      max-width: 920px;
+      margin: 26px auto 64px;
+      padding: 0 20px;
+    }
+
+    .page-kicker {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+
+    .page-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .page-title {
+      font-size: clamp(1.5rem, 3vw, 2.05rem);
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .page-sub {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .back-home-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-muted);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .back-home-btn:hover {
+      border-color: var(--border-gold);
+    }
+
+    .form-card {
+      background: linear-gradient(180deg, var(--bg-card-elevated) 0%, var(--bg-card) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .req-star {
+      color: var(--gold-bright);
+    }
+
+    .field-hint {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .input,
+    .textarea {
+      width: 100%;
+      background: #07090e;
+      color: var(--text-primary);
+      border: 1px solid var(--border-muted);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input::placeholder,
+    .textarea::placeholder {
+      color: rgba(148, 163, 184, 0.52);
+    }
+
+    .input:focus,
+    .textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14);
+    }
+
+    .textarea {
+      min-height: 150px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-clear {
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border-muted);
+      background: #07090e;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .btn-clear:hover {
+      border-color: var(--border-gold);
+      color: var(--text-primary);
+    }
+
+    .btn-next {
+      padding: 10px 22px;
+      border-radius: 9px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #07090e;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 6px 20px var(--gold-glow);
+    }
+
+    .btn-next:hover {
+      filter: brightness(1.06);
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor-light" id="cursorLight" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand-group">
+        <div class="dd-badge">DD</div>
+        <div>
+          <div class="brand-title-wrap">
+            <span class="brand-name">DormDrop</span>
+            <span class="campus-pill">Campus Delivery</span>
+          </div>
+          <span class="brand-tagline">ከግቢ ሱፐርማርኬት ቀጥታ ወደ ዶርምዎ</span>
+        </div>
+      </a>
+
+      <nav class="top-nav">
+        <a href="order.html" class="nav-btn primary">Order Now</a>
+        <a href="about.html" class="nav-btn">About Brand</a>
+        <a href="admin.html" class="nav-btn">Admin</a>
+      </nav>
+    </div>
+
+    <div class="step-strip-wrap">
+      <div class="step-strip">
+        <div class="step-links">
+          <a href="index.html" class="step-item">1. መግቢያ (Home)</a>
+          <span>→</span>
+          <a href="order.html" class="step-item active">2. ትዕዛዝ ማስገቢያ (Form)</a>
+          <span>→</span>
+          <a href="pay.html" class="step-item">3. ክፍያና ደረሰኝ (Payment)</a>
+          <span>•</span>
+          <a href="about.html" class="step-item">About Brand</a>
+          <span>•</span>
+          <a href="admin.html" class="step-item">Admin Panel</a>
+        </div>
+        <div class="live-sync-mini">
+          <span class="dot-green"></span>
+          <span>የቀጥታ ማመሳሰል (Live Sync)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div class="page-kicker">PAGE 2 • ORDER SUBMISSION</div>
+    <div class="page-header-row">
+      <div>
+        <h1 class="page-title">የሱፐርማርኬት ትዕዛዝ ማስገቢያ</h1>
+        <p class="page-sub">
+          መረጃዎንና የሚፈልጉትን ዕቃ ዝርዝር ያስገቡ። ከዚያ Next ሲሉ ትዕዛዝዎ ወደ አድሚን ይላካል።
+        </p>
+      </div>
+      <a href="index.html" class="back-home-btn">← ወደ መግቢያ</a>
+    </div>
+
+    <section class="form-card">
+      <form id="orderForm">
+        <div class="grid-2">
+          <div class="field">
+            <div class="field-top">
+              <label for="customerName">ሙሉ ስም (Name) <span class="req-star">*</span></label>
+            </div>
+            <input
+              id="customerName"
+              type="text"
+              class="input"
+              placeholder="ለምሳሌ፦ በረከት ካሳ"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="customerPhone">ስልክ ቁጥር (Phone Number) <span class="req-star">*</span></label>
+            </div>
+            <input
+              id="customerPhone"
+              type="tel"
+              class="input"
+              placeholder="ለምሳሌ፦ 0911223344"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <div class="field-top">
+              <label for="dormNumber">ዶርም ቁጥር (Dorm) <span class="req-star">*</span></label>
+            </div>
+            <input
+              id="dormNumber"
+              type="text"
+              class="input"
+              placeholder="ለምሳሌ፦ Dorm 304"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="blockName">ብሎክ (Block) <span class="req-star">*</span></label>
+            </div>
+            <input
+              id="blockName"
+              type="text"
+              class="input"
+              placeholder="ለምሳሌ፦ Block 12"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="itemsList">የሚፈልጉትን ዕቃዎች ይዘርዝሩ (Products / Items List) <span class="req-star">*</span></label>
+            <span class="field-hint">እያንዳንዱ እቃ ብዛቱን በመጨመር ወይም በተራ</span>
+          </div>
+          <textarea
+            id="itemsList"
+            class="textarea"
+            placeholder="ለምሳሌ፦&#10;- 2x ጠርሙስ ውሃ (1L)&#10;- 1x ብስኩት&#10;- 3x ወተት / ዮገርት&#10;- 1x ሳሙና"
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-footer">
+          <button type="reset" class="btn-clear">አጽዳ</button>
+          <button type="submit" class="btn-next">Next →</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "dormdrop_orders_v1";
+    const HISTORY_KEY = "dormdrop_order_history_v1";
+    const LAST_ID_KEY = "dormdrop_last_order_id_v1";
+    const cursorLight = document.getElementById("cursorLight");
+
+    window.addEventListener("pointermove", (e) => {
+      document.documentElement.style.setProperty("--cursor-x", `${e.clientX}px`);
+      document.documentElement.style.setProperty("--cursor-y", `${e.clientY}px`);
+      if (cursorLight) cursorLight.style.opacity = "1";
+    });
+
+    window.addEventListener("pointerleave", () => {
+      if (cursorLight) cursorLight.style.opacity = "0";
+    });
+
+    function loadOrders() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveOrders(orders) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+    }
+
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory(historyList) {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList));
+    }
+
+    function generateUniqueOrderId(existingOrders) {
+      let id = "";
+      do {
+        id = `DD-${Math.floor(1000 + Math.random() * 9000)}`;
+      } while (existingOrders.some((o) => o.id === id));
+      return id;
+    }
+
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        name: document.getElementById("customerName").value.trim(),
+        phone: document.getElementById("customerPhone").value.trim(),
+        dorm: document.getElementById("dormNumber").value.trim(),
+        block: document.getElementById("blockName").value.trim(),
+        items: document.getElementById("itemsList").value.trim()
+      };
+
+      const orders = loadOrders();
+      const history = loadHistory();
+      let createdOrder = null;
+
+      try {
+        const res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.order) {
+            createdOrder = data.order;
+          }
+        }
+      } catch {
+        // Fallback to local storage if backend endpoint is unavailable
+      }
+
+      if (!createdOrder) {
+        createdOrder = {
+          id: generateUniqueOrderId([...orders, ...history]),
+          ...payload,
+          createdAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          status: "WAITING_PRICE",
+          productPrice: 0,
+          deliveryFee: 0,
+          paymentMethod: "",
+          paidAmount: 0,
+          receiptDataUrl: ""
+        };
+      }
+
+      orders.unshift(createdOrder);
+      saveOrders(orders);
+
+      const updatedHistory = [createdOrder, ...history.filter((h) => h.id !== createdOrder.id)];
+      saveHistory(updatedHistory);
+      localStorage.setItem(LAST_ID_KEY, createdOrder.id);
+
+      window.location.href = `pay.html?orderId=${encodeURIComponent(createdOrder.id)}`;
+    });
+  </script>
+</body>
+</html>

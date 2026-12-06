@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DormDrop — የትዕዛዝ ዋጋ፣ ክፍያ እና ደረሰኝ ማስገቢያ</title>
+  <style>
+    :root {
+      --bg-primary: #07090e;
+      --bg-card: #0c1018;
+      --bg-card-elevated: #111724;
+      --gold: #f59e0b;
+      --gold-bright: #fbbf24;
+      --gold-glow: rgba(245, 158, 11, 0.25);
+      --gold-soft: rgba(245, 158, 11, 0.13);
+      --border-gold: rgba(245, 158, 11, 0.34);
+      --border-muted: rgba(148, 163, 184, 0.15);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --cursor-x: 50%;
+      --cursor-y: 25%;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(620px circle at var(--cursor-x) var(--cursor-y), rgba(251, 191, 36, 0.14), transparent 55%),
+        radial-gradient(circle at 75% 18%, rgba(245, 158, 11, 0.11), transparent 42%),
+        radial-gradient(circle at 15% 5%, rgba(251, 191, 36, 0.07), transparent 36%),
+        var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .cursor-light {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background: radial-gradient(
+        260px circle at var(--cursor-x) var(--cursor-y),
+        rgba(251, 191, 36, 0.16),
+        rgba(245, 158, 11, 0.05) 45%,
+        transparent 75%
+      );
+      transition: opacity 0.25s ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Top Header */
+    .topbar {
+      border-bottom: 1px solid var(--border-muted);
+      background: rgba(7, 9, 14, 0.88);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dd-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1.5px solid #f59e0b;
+      color: #fbbf24;
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: -0.03em;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.22);
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .campus-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .brand-tagline {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 1px solid var(--border-muted);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--border-gold);
+      background: var(--bg-card-elevated);
+    }
+
+    .nav-btn.primary {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #07090e;
+      border-color: transparent;
+      box-shadow: 0 4px 16px var(--gold-glow);
+    }
+
+    /* Step Strip */
+    .step-strip-wrap {
+      max-width: 1180px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+
+    .step-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(12, 16, 24, 0.75);
+      border: 1px solid var(--border-muted);
+    }
+
+    .step-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .step-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      color: var(--text-secondary);
+    }
+
+    .step-item.active {
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      border: 1px solid var(--border-gold);
+      font-weight: 700;
+    }
+
+    .live-sync-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .dot-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+
+    /* Main Content */
+    .page-wrap {
+      position: relative;
+      z-index: 10;
+      max-width: 1120px;
+      margin: 24px auto 64px;
+      padding: 0 20px;
+    }
+
+    /* Dual Payment Split (Left: CBE, Right: Telebirr) */
+    .payment-split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 760px) {
+      .payment-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pay-card {
+      background: linear-gradient(180deg, var(--bg-card-elevated) 0%, var(--bg-card) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    .pay-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .pay-top-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .pill-gold {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .pill-soft {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid var(--border-muted);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .pay-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+
+    .account-inner-box {
+      background: #07090e;
+      border: 1px solid var(--border-muted);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .account-caption {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .account-number-bold {
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.03em;
+      word-break: break-all;
+    }
+
+    .copy-btn {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #07090e;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Pricing & Receipt Main Card */
+    .receipt-panel {
+      background: linear-gradient(180deg, var(--bg-card-elevated) 0%, var(--bg-card) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .panel-kicker {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      margin-bottom: 4px;
+    }
+
+    .panel-main-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .lookup-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lookup-input {
+      background: #07090e;
+      border: 1px solid var(--border-muted);
+      border-radius: 9px;
+      padding: 8px 12px;
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      outline: none;
+      width: 210px;
+    }
+
+    .lookup-input:focus {
+      border-color: var(--gold);
+    }
+
+    .lookup-btn {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    /* Empty / Waiting State Box */
+    .empty-state-box {
+      border: 1px solid var(--border-muted);
+      background: rgba(7, 9, 14, 0.65);
+      border-radius: 14px;
+      padding: 36px 20px;
+      text-align: center;
+    }
+
+    .empty-state-text {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .btn-start-order {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #07090e;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 9px 18px;
+      border-radius: 9px;
+    }
+
+    /* Active Order Pricing & Receipt Flow */
+    .order-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #07090e;
+      border: 1px solid var(--border-muted);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
+    }
+
+    .order-id-highlight {
+      color: var(--gold-bright);
+      font-weight: 900;
+    }
+
+    .status-banner {
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+    }
+
+    .status-wait {
+      background: rgba(245, 158, 11, 0.11);
+      border: 1px solid var(--border-gold);
+      color: #fde68a;
+    }
+
+    .status-approved {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      color: #4ade80;
+      font-weight: 800;
+      font-size: 1.02rem;
+    }
+
+    .status-rejected {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      font-weight: 700;
+    }
+
+    .prev-order-prompt {
+      background: #07090e;
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+
+    .btn-another-order {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 7px 12px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+
+    .price-breakdown-card {
+      background: #07090e;
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .price-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border-muted);
+      font-size: 0.9rem;
+    }
+
+    .price-line:last-child {
+      border-bottom: none;
+      padding-top: 10px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+
+    .input,
+    .select {
+      width: 100%;
+      background: #07090e;
+      color: var(--text-primary);
+      border: 1px solid var(--border-muted);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .input:focus,
+    .select:focus {
+      border-color: var(--gold);
+    }
+
+    .receipt-preview-img {
+      max-width: 220px;
+      max-height: 220px;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-gold);
+      display: none;
+    }
+
+    .btn-order-submit {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #07090e;
+      font-weight: 900;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-order-submit:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .error-msg {
+      color: #f87171;
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+    }
+
+    .pay-history-box {
+      margin-top: 20px;
+      background: #07090e;
+      border: 1px solid var(--border-muted);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .pay-history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .pay-history-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .clear-history-btn {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .clear-history-btn:hover {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .pay-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .pay-history-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .pay-history-row:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .history-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-del-btn {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .history-del-btn:hover {
+      background: rgba(239, 68, 68, 0.28);
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor-light" id="cursorLight" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand-group">
+        <div class="dd-badge">DD</div>
+        <div>
+          <div class="brand-title-wrap">
+            <span class="brand-name">DormDrop</span>
+            <span class="campus-pill">Campus Delivery</span>
+          </div>
+          <span class="brand-tagline">ከግቢ ሱፐርማርኬት ቀጥታ ወደ ዶርምዎ</span>
+        </div>
+      </a>
+
+      <nav class="top-nav">
+        <a href="order.html" class="nav-btn primary">Order Now</a>
+        <a href="about.html" class="nav-btn">About Brand</a>
+        <a href="admin.html" class="nav-btn">Admin</a>
+      </nav>
+    </div>
+
+    <div class="step-strip-wrap">
+      <div class="step-strip">
+        <div class="step-links">
+          <a href="index.html" class="step-item">1. መግቢያ (Home)</a>
+          <span>→</span>
+          <a href="order.html" class="step-item">2. ትዕዛዝ ማስገቢያ (Form)</a>
+          <span>→</span>
+          <a href="pay.html" class="step-item active">3. ክፍያና ደረሰኝ (Payment)</a>
+          <span>•</span>
+          <a href="about.html" class="step-item">About Brand</a>
+          <span>•</span>
+          <a href="admin.html" class="step-item">Admin Panel</a>
+        </div>
+        <div class="live-sync-mini">
+          <span class="dot-green"></span>
+          <span>የቀጥታ ማመሳሰል (Live Sync)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <!-- Top-Left CBE & Top-Right Telebirr -->
+    <section class="payment-split">
+      <div class="pay-card">
+        <div class="pay-card-top">
+          <span class="pay-top-label">TOP-LEFT PAYMENT</span>
+          <span class="pill-gold">Commercial Bank</span>
+        </div>
+        <div class="pay-title">CBE (Bereket)</div>
+        <div class="account-inner-box">
+          <div>
+            <div class="account-caption">Account Number (Bold)</div>
+            <div class="account-number-bold">1000648647992</div>
+          </div>
+          <button type="button" class="copy-btn" onclick="copyAccount('1000648647992', this)">
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div class="pay-card">
+        <div class="pay-card-top">
+          <span class="pay-top-label">TOP-RIGHT PAYMENT</span>
+          <span class="pill-soft">Instant Transfer</span>
+        </div>
+        <div class="pay-title">Telebirr (Mobile Money)</div>
+        <div class="account-inner-box">
+          <div>
+            <div class="account-caption">Telebirr Number (Bold)</div>
+            <div class="account-number-bold">0950874265</div>
+          </div>
+          <button type="button" class="copy-btn" onclick="copyAccount('0950874265', this)">
+            Copy
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Page 3 Pricing & Receipt Section -->
+    <section class="receipt-panel">
+      <div class="panel-header-row">
+        <div>
+          <div class="panel-kicker">PAGE 3 • PRICING &amp; RECEIPT</div>
+          <h1 class="panel-main-title">የትዕዛዝ ዋጋ፣ ክፍያ እና ደረሰኝ ማስገቢያ</h1>
+        </div>
+
+        <form id="lookupForm" class="lookup-form">
+          <input
+            id="lookupInput"
+            type="text"
+            class="lookup-input"
+            placeholder="ORDER ID (E.G. DD-1234)"
+          />
+          <button type="submit" class="lookup-btn">ፈልግ</button>
+        </form>
+      </div>
+
+      <div id="emptyStateBox" class="empty-state-box">
+        <p class="empty-state-text">
+          እስካሁን የተመረጠ የትዕዛዝ ኮድ (Order ID) የለም። አዲስ ትዕዛዝ ያስገቡ ወይም የትዕዛዝ ኮድ ከላይ ያስገቡ።
+        </p>
+        <a href="order.html" class="btn-start-order">አዲስ ትዕዛዝ ይጀምሩ (Page 2)</a>
+      </div>
+
+      <div id="activeOrderBox" style="display: none;">
+        <div class="order-meta-bar">
+          <div>
+            Order ID: <span class="order-id-highlight" id="viewOrderId">---</span> •
+            <strong id="viewStudentName">---</strong>
+          </div>
+          <div id="viewStudentLoc" style="color: var(--text-secondary);">---</div>
+        </div>
+
+        <div id="statusBanner" class="status-banner status-wait">
+          ዋጋው እስኪሰላ እባክዎ ትንሽ ይጠብቁ...
+        </div>
+
+        <div id="prevOrderPrompt" class="prev-order-prompt">
+          <div>
+            <strong>ከዚህ በፊት ያዘዙት ትዕዛዝ አለ</strong> — የራስዎን Order ID (<span id="heldOrderIdText" class="order-id-highlight">---</span>) ይያዙ። ሌላ ትዕዛዝ ማዘዝ ይፈልጋሉ?
+          </div>
+          <a href="order.html" class="btn-another-order">+ ሌላ ትዕዛዝ ይዘዙ (Page 2)</a>
+        </div>
+
+        <div id="priceBreakdown" class="price-breakdown-card" style="display: none;">
+          <div class="price-line">
+            <span>የዕቃዎች ዋጋ (Product Price)</span>
+            <strong id="valProductPrice">0.00 ETB</strong>
+          </div>
+          <div class="price-line">
+            <span>የዴሊቨሪ ክፍያ (Delivery Fee)</span>
+            <strong id="valDeliveryFee">0.00 ETB</strong>
+          </div>
+          <div class="price-line">
+            <span>ጠቅላላ የሚከፈል ድምር (Total)</span>
+            <strong id="valGrandTotal">0.00 ETB</strong>
+          </div>
+        </div>
+
+        <form id="receiptSubmitForm">
+          <div class="grid-2">
+            <div class="field">
+              <label for="paymentMethod">የክፍያ አማራጭ (Payment Method)</label>
+              <select id="paymentMethod" class="select">
+                <option value="CBE">CBE (1000648647992 - Bereket)</option>
+                <option value="Telebirr">Telebirr (0950874265)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="paidAmount">የከፈሉት ገንዘብ መጠን (Amount in ETB)</label>
+              <input
+                id="paidAmount"
+                type="number"
+                step="0.01"
+                min="0.01"
+                class="input"
+                placeholder="0.00"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="receiptInput">የክፍያ ደረሰኝ ፎቶ (Receipt Photo — ግዴታ ነው)</label>
+            <input id="receiptInput" type="file" accept="image/*" class="input" required />
+            <img id="receiptImgPreview" class="receipt-preview-img" alt="Receipt Preview" />
+          </div>
+
+          <div id="formError" class="error-msg"></div>
+
+          <button id="orderActionBtn" type="submit" class="btn-order-submit">Order</button>
+        </form>
+
+        <div id="payHistoryBox" class="pay-history-box" style="display: none;">
+          <div class="pay-history-header">
+            <div class="pay-history-title">የትዕዛዝ ታሪክ (Saved Order History)</div>
+            <button type="button" class="clear-history-btn" onclick="clearOrderHistory()">Clear History</button>
+          </div>
+          <div id="payHistoryList" class="pay-history-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "dormdrop_orders_v1";
+    const HISTORY_KEY = "dormdrop_order_history_v1";
+    const LAST_ID_KEY = "dormdrop_last_order_id_v1";
+    const cursorLight = document.getElementById("cursorLight");
+
+    window.addEventListener("pointermove", (e) => {
+      document.documentElement.style.setProperty("--cursor-x", `${e.clientX}px`);
+      document.documentElement.style.setProperty("--cursor-y", `${e.clientY}px`);
+      if (cursorLight) cursorLight.style.opacity = "1";
+    });
+
+    window.addEventListener("pointerleave", () => {
+      if (cursorLight) cursorLight.style.opacity = "0";
+    });
+
+    function copyAccount(value, btn) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).catch(() => {});
+      }
+      const prev = btn.textContent;
+      btn.textContent = "Copied";
+      setTimeout(() => {
+        btn.textContent = prev;
+      }, 1400);
+    }
+
+    function loadLocalOrders() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalOrders(orders) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        if (raw !== null) {
+          const h = JSON.parse(raw);
+          return Array.isArray(h) ? h : [];
+        }
+        return loadLocalOrders();
+      } catch {
+        return loadLocalOrders();
+      }
+    }
+
+    function syncHistoryRecord(orderObj) {
+      const history = loadHistory();
+      const updated = [orderObj, ...history.filter((item) => item.id !== orderObj.id)];
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
+      localStorage.setItem(LAST_ID_KEY, orderObj.id);
+    }
+
+    function deleteHistoryOrder(orderId) {
+      const history = loadHistory().filter((item) => String(item.id).toUpperCase() !== String(orderId).toUpperCase());
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+      if (String(localStorage.getItem(LAST_ID_KEY) || "").toUpperCase() === String(orderId).toUpperCase()) {
+        localStorage.removeItem(LAST_ID_KEY);
+      }
+      renderHistoryList();
+    }
+
+    function clearOrderHistory() {
+      if (!confirm("የተቀመጠውን የትዕዛዝ ታሪክ (Saved Order History) ሁሉንም ማጽዳት ይፈልጋሉ?")) return;
+      localStorage.setItem(HISTORY_KEY, JSON.stringify([]));
+      localStorage.removeItem(LAST_ID_KEY);
+      renderHistoryList();
+    }
+
+    function formatETB(num) {
+      return `${(Number(num) || 0).toFixed(2)} ETB`;
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let selectedOrderId = (urlParams.get("orderId") || localStorage.getItem(LAST_ID_KEY) || "").trim().toUpperCase();
+    let currentOrder = null;
+    let receiptBase64 = "";
+    let receiptFileName = "receipt";
+
+    document.getElementById("receiptInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      const preview = document.getElementById("receiptImgPreview");
+      document.getElementById("formError").textContent = "";
+
+      if (!file) {
+        receiptBase64 = "";
+        receiptFileName = "receipt";
+        preview.style.display = "none";
+        return;
+      }
+
+      receiptFileName = file.name || "receipt";
+      const reader = new FileReader();
+      reader.onload = () => {
+        receiptBase64 = reader.result;
+        preview.src = receiptBase64;
+        preview.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function findLocalOrder(id) {
+      if (!id) return null;
+      const fromOrders = loadLocalOrders().find((o) => String(o.id).toUpperCase() === id.toUpperCase());
+      if (fromOrders) return fromOrders;
+      return loadHistory().find((o) => String(o.id).toUpperCase() === id.toUpperCase()) || null;
+    }
+
+    async function fetchOrderById(id) {
+      if (!id) return null;
+      try {
+        const res = await fetch(`/api/orders/${encodeURIComponent(id)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.order) {
+            return data.order;
+          }
+        }
+      } catch {
+        // Fallback to local storage if server is unreachable
+      }
+      return findLocalOrder(id);
+    }
+
+    function renderHistoryList() {
+      const history = loadHistory();
+      const box = document.getElementById("payHistoryBox");
+      const list = document.getElementById("payHistoryList");
+      if (!history.length) {
+        box.style.display = "none";
+        return;
+      }
+      box.style.display = "block";
+      list.innerHTML = history
+        .map(
+          (item) => `
+            <div class="pay-history-row">
+              <div><strong style="color: var(--gold-bright);">${item.id}</strong> • ${item.name} (${item.block}, Dorm ${item.dorm})</div>
+              <div class="history-actions">
+                <a href="pay.html?orderId=${encodeURIComponent(item.id)}" style="color: var(--gold-bright); font-weight: 700;">ይህን ID ይመልከቱ</a>
+                <button type="button" class="history-del-btn" title="ከታሪክ አጥፋ" onclick="deleteHistoryOrder('${item.id}')">✕</button>
+              </div>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    function applyOrderToUI(order) {
+      currentOrder = order;
+      const emptyBox = document.getElementById("emptyStateBox");
+      const activeBox = document.getElementById("activeOrderBox");
+
+      renderHistoryList();
+
+      if (!order) {
+        emptyBox.style.display = "block";
+        activeBox.style.display = "none";
+        return;
+      }
+
+      emptyBox.style.display = "none";
+      activeBox.style.display = "block";
+      localStorage.setItem(LAST_ID_KEY, order.id);
+      syncHistoryRecord(order);
+
+      document.getElementById("lookupInput").value = order.id;
+      document.getElementById("viewOrderId").textContent = order.id;
+      document.getElementById("heldOrderIdText").textContent = order.id;
+      document.getElementById("viewStudentName").textContent = `${order.name} (${order.phone})`;
+      document.getElementById("viewStudentLoc").textContent = `${order.block}, Dorm ${order.dorm}`;
+
+      const prod = Number(order.productPrice) || 0;
+      const deliv = Number(order.deliveryFee) || 0;
+      const total = prod + deliv;
+      const breakdown = document.getElementById("priceBreakdown");
+      const banner = document.getElementById("statusBanner");
+      const submitBtn = document.getElementById("orderActionBtn");
+
+      if (total > 0) {
+        breakdown.style.display = "block";
+        document.getElementById("valProductPrice").textContent = formatETB(prod);
+        document.getElementById("valDeliveryFee").textContent = formatETB(deliv);
+        document.getElementById("valGrandTotal").textContent = formatETB(total);
+
+        const amtField = document.getElementById("paidAmount");
+        if (!amtField.value && order.status === "PRICED") {
+          amtField.value = total.toFixed(2);
+        }
+      } else {
+        breakdown.style.display = "none";
+      }
+
+      if (order.status === "APPROVED") {
+        banner.className = "status-banner status-approved";
+        banner.innerHTML =
+          "<strong>ትዕዛዝዎ ተቀባይነት አግኝቷል፤ በ 5 ደቂቃ ውስጥ ባሉበት ቦታ ይደርሳል።</strong>";
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Approved ✓";
+      } else if (order.status === "REJECTED") {
+        banner.className = "status-banner status-rejected";
+        banner.innerHTML =
+          "<strong>መረጃው ወይም ደረሰኙ ውድቅ ተደርጓል (Rejected)። እባክዎ አስተካክለው እንደገና ደረሰኝ ያስገቡ።</strong>";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Order";
+      } else if (order.status === "UNAVAILABLE") {
+        banner.className = "status-banner status-rejected";
+        banner.innerHTML =
+          "<strong>ያዘዙት እቃ አሁን የለም (I Don't Have)። እባክዎ በ <a href='order.html' style='text-decoration:underline;color:#fff;'>Page 2</a> አዲስ ትዕዛዝ ያስገቡ።</strong>";
+        submitBtn.disabled = true;
+      } else if (order.status === "RECEIPT_SUBMITTED" || order.status === "PENDING_APPROVAL") {
+        banner.className = "status-banner status-wait";
+        banner.innerHTML =
+          "<strong>ደረሰኝዎ ተልኳል!</strong> ትዕዛዝዎ በሂደት ላይ ነው፤ እባክዎ አድሚኑ እስኪያረጋግጥ ትንሽ ይጠብቁ።";
+        submitBtn.disabled = true;
+        submitBtn.textContent = "In Progress...";
+      } else if (order.status === "PRICED" || order.status === "WAITING_PAYMENT") {
+        banner.className = "status-banner status-wait";
+        banner.innerHTML =
+          "<strong>ዋጋ ተሰልቷል!</strong> ከላይ ባለው CBE ወይም Telebirr ድምሩን ከፍለው ደረሰኝ በማስገባት <strong>Order</strong> ይጫኑ።";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Order";
+      } else {
+        banner.className = "status-banner status-wait";
+        banner.innerHTML =
+          "<strong>ዋጋው እስኪሰላ እባክዎ ትንሽ ይጠብቁ...</strong> አድሚኑ የዕቃውንና የዴሊቨሪ ዋጋ ሲልክ እዚህ ይታያል።";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Order";
+      }
+    }
+
+    async function renderPaymentView() {
+      const order = await fetchOrderById(selectedOrderId);
+      applyOrderToUI(order);
+    }
+
+    document.getElementById("lookupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const val = document.getElementById("lookupInput").value.trim().toUpperCase();
+      selectedOrderId = val;
+      await renderPaymentView();
+    });
+
+    document.getElementById("receiptSubmitForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("formError");
+      const order = currentOrder || (await fetchOrderById(selectedOrderId));
+
+      if (!order) {
+        errEl.textContent = "ትዕዛዝ አልተገኘም።";
+        return;
+      }
+
+      if (!receiptBase64) {
+        errEl.textContent = "እባክዎ የክፍያ ደረሰኝ ፎቶ (Receipt) ሳያስገቡ Order ማለት አይችሉም።";
+        return;
+      }
+
+      const method = document.getElementById("paymentMethod").value;
+      const amount = parseFloat(document.getElementById("paidAmount").value);
+
+      if (!amount || amount <= 0) {
+        errEl.textContent = "እባክዎ ትክክለኛ የክፍያ መጠን ያስገቡ።";
+        return;
+      }
+
+      errEl.textContent = "";
+      let finalOrder = {
+        ...order,
+        paymentMethod: method,
+        paidAmount: amount,
+        receiptDataUrl: receiptBase64,
+        receiptName: receiptFileName,
+        status: "RECEIPT_SUBMITTED"
+      };
+
+      try {
+        const res = await fetch(`/api/orders/${encodeURIComponent(order.id)}/pay`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            paymentMethod: method,
+            paidAmount: amount,
+            receiptDataUrl: receiptBase64,
+            receiptName: receiptFileName
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.order) {
+            finalOrder = { ...data.order, status: "RECEIPT_SUBMITTED" };
+          }
+        }
+      } catch {
+        // Fallback to local storage if server endpoint is unreachable
+      }
+
+      const orders = loadLocalOrders();
+      const idx = orders.findIndex((o) => String(o.id).toUpperCase() === String(order.id).toUpperCase());
+      if (idx >= 0) {
+        orders[idx] = finalOrder;
+      } else {
+        orders.unshift(finalOrder);
+      }
+      saveLocalOrders(orders);
+      syncHistoryRecord(finalOrder);
+
+      applyOrderToUI(finalOrder);
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY || e.key === HISTORY_KEY) renderPaymentView();
+    });
+    setInterval(renderPaymentView, 2000);
+
+    renderPaymentView();
+  </script>
+</body>
+</html>

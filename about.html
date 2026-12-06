@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DormDrop — ስለ DormDrop (About Brand)</title>
+  <style>
+    :root {
+      --bg-primary: #07090e;
+      --bg-card: #0c1018;
+      --bg-card-elevated: #111724;
+      --gold: #f59e0b;
+      --gold-bright: #fbbf24;
+      --gold-glow: rgba(245, 158, 11, 0.25);
+      --gold-soft: rgba(245, 158, 11, 0.13);
+      --border-gold: rgba(245, 158, 11, 0.34);
+      --border-muted: rgba(148, 163, 184, 0.15);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --cursor-x: 50%;
+      --cursor-y: 25%;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(620px circle at var(--cursor-x) var(--cursor-y), rgba(251, 191, 36, 0.14), transparent 55%),
+        radial-gradient(circle at 75% 18%, rgba(245, 158, 11, 0.11), transparent 42%),
+        radial-gradient(circle at 15% 5%, rgba(251, 191, 36, 0.07), transparent 36%),
+        var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    .cursor-light {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background: radial-gradient(
+        260px circle at var(--cursor-x) var(--cursor-y),
+        rgba(251, 191, 36, 0.16),
+        rgba(245, 158, 11, 0.05) 45%,
+        transparent 75%
+      );
+      transition: opacity 0.25s ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Top Header */
+    .topbar {
+      border-bottom: 1px solid var(--border-muted);
+      background: rgba(7, 9, 14, 0.88);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dd-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1.5px solid #f59e0b;
+      color: #fbbf24;
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: -0.03em;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.22);
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .campus-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .brand-tagline {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 1px solid var(--border-muted);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--border-gold);
+      background: var(--bg-card-elevated);
+    }
+
+    .nav-btn.primary {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #07090e;
+      border-color: transparent;
+      box-shadow: 0 4px 16px var(--gold-glow);
+    }
+
+    /* Step Strip */
+    .step-strip-wrap {
+      max-width: 1180px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+
+    .step-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(12, 16, 24, 0.75);
+      border: 1px solid var(--border-muted);
+    }
+
+    .step-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .step-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      color: var(--text-secondary);
+    }
+
+    .step-item.active {
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      border: 1px solid var(--border-gold);
+      font-weight: 700;
+    }
+
+    .live-sync-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .dot-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+
+    /* Main Content */
+    .page-wrap {
+      position: relative;
+      z-index: 10;
+      max-width: 1080px;
+      margin: 26px auto 64px;
+      padding: 0 20px;
+    }
+
+    .about-hero-card {
+      background: linear-gradient(180deg, var(--bg-card-elevated) 0%, var(--bg-card) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 28px 26px;
+      margin-bottom: 22px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .about-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .about-title {
+      font-size: clamp(1.55rem, 3.2vw, 2.2rem);
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.25;
+      margin-bottom: 14px;
+    }
+
+    .about-lead {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      max-width: 960px;
+    }
+
+    .two-col-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 780px) {
+      .two-col-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .info-card {
+      background: linear-gradient(180deg, var(--bg-card-elevated) 0%, var(--bg-card) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .info-card-title {
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: var(--gold-bright);
+      margin-bottom: 14px;
+    }
+
+    .info-block-label {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .info-text {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .info-text:last-child {
+      margin-bottom: 0;
+    }
+
+    .bullet-list {
+      list-style: none;
+      margin-top: 10px;
+    }
+
+    .bullet-list li {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .bullet-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .bullet-list li::before {
+      content: "•";
+      color: var(--gold-bright);
+      font-weight: 900;
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+    .bullet-list strong {
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor-light" id="cursorLight" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand-group">
+        <div class="dd-badge">DD</div>
+        <div>
+          <div class="brand-title-wrap">
+            <span class="brand-name">DormDrop</span>
+            <span class="campus-pill">Campus Delivery</span>
+          </div>
+          <span class="brand-tagline">ከግቢ ሱፐርማርኬት ቀጥታ ወደ ዶርምዎ</span>
+        </div>
+      </a>
+
+      <nav class="top-nav">
+        <a href="order.html" class="nav-btn primary">Order Now</a>
+        <a href="about.html" class="nav-btn">About Brand</a>
+        <a href="admin.html" class="nav-btn">Admin</a>
+      </nav>
+    </div>
+
+    <div class="step-strip-wrap">
+      <div class="step-strip">
+        <div class="step-links">
+          <a href="index.html" class="step-item">1. መግቢያ (Home)</a>
+          <span>→</span>
+          <a href="order.html" class="step-item">2. ትዕዛዝ ማስገቢያ (Form)</a>
+          <span>→</span>
+          <a href="pay.html" class="step-item">3. ክፍያና ደረሰኝ (Payment)</a>
+          <span>•</span>
+          <a href="about.html" class="step-item active">About Brand</a>
+          <span>•</span>
+          <a href="admin.html" class="step-item">Admin Panel</a>
+        </div>
+        <div class="live-sync-mini">
+          <span class="dot-green"></span>
+          <span>የቀጥታ ማመሳሰል (Live Sync)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <section class="about-hero-card">
+      <div class="about-tag">About DormDrop • የብራንድ መግቢያ ገጽ</div>
+      <h1 class="about-title">
+        ስለ DormDrop — በግቢ ውስጥ ፈጣንና አስተማማኝ የሱፐርማርኬት ዴሊቨሪ
+      </h1>
+      <p class="about-lead">
+        DormDrop የተመሠረተው በዩኒቨርሲቲ ግቢ ውስጥ የሚኖሩ ተማሪዎች ከዶርማቸው ሳይወጡ ዕለታዊ ፍላጎታቸውን በቀላሉ ከግቢ ሱፐርማርኬት እቃ እንዲያገኙ ለማስቻል ነው።
+        ብዙ ጊዜ ተማሪዎች ጥናት ሲሆን፣ ፈተና ሲኖር ወይም ከክፍል ደክመው ሲመለሱ ሱፐርማርኬት መሄድ ይከብዳቸዋል — DormDrop ይህንን ክፍተት በፍጥነትና በታማኝነት ይሞላል።
+      </p>
+    </section>
+
+    <section class="two-col-cards">
+      <article class="info-card">
+        <h2 class="info-card-title">ራዕያችን (Our Vision) &amp; ተልዕኮ</h2>
+
+        <div class="info-block-label">ራዕይ (Vision):</div>
+        <p class="info-text">
+          በሁሉም የዩኒቨርሲቲ ግቢዎች ውስጥ ተማሪዎች የዕለት ተዕለት የሱፐርማርኬት ፍላጎታቸውን በጥቂት ደቂቃዎች ውስጥ በቀላሉ የሚያሟሉበት ቀዳሚ፣ ግልጽና ዘመናዊ የግቢ ዴሊቨሪ ስርዓት መፍጠር።
+        </p>
+
+        <div class="info-block-label">ተልዕኮ (Mission):</div>
+        <p class="info-text">
+          ተማሪዎች ያለ ምንም ውስብስብ ሂደት የሚፈልጉትን እቃ እንዲያዙ፣ የተሰላውን ዋጋ በግልጽ እንዲያዩ እና ክፍያ ፈጽመው በ 5 ደቂቃ ውስጥ ባሉበት ብሎክና ዶርም እንዲደርሳቸው ማድረግ።
+        </p>
+      </article>
+
+      <article class="info-card">
+        <h2 class="info-card-title">ከሱፐርማርኬት ባለቤት ጋር ያለን አሠራር</h2>
+
+        <p class="info-text">
+          DormDrop ከዩኒቨርሲቲው ሱፐርማርኬት ባለቤት ጋር በቅርበትና በግልጽነት ይሠራል። ተማሪው ትዕዛዝ ሲያስገባ የዕቃውን ዋጋ (Product Price) እና የዴሊቨሪ ክፍያ (Delivery Fee) ለይቶ ያሳያል፦
+        </p>
+
+        <ul class="bullet-list">
+          <li>
+            <strong>የዕቃ ዋጋ (Product Price):</strong> በቀኑ መጨረሻ ከጸደቁ (Approved) ትዕዛዞች የተሰበሰበው የዕቃ ዋጋ ድምር ለሱፐርማርኬት ባለቤት በትክክል ይተላለፋል።
+          </li>
+          <li>
+            <strong>የዴሊቨሪ ክፍያ (Delivery Fee):</strong> የዴሊቨሪ አገልግሎት ክፍያ ከተሰማማነው መሠረት በግልጽ ይከፈላል።
+          </li>
+          <li>
+            <strong>እቃ ባይኖር (I Don't Have):</strong> ያዘዙት እቃ ሱፐርማርኬት ውስጥ ከሌለ ተማሪው ጊዜ ሳያባክን ሌላ እቃ እንዲያዝ ይደረጋል።
+          </li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const cursorLight = document.getElementById("cursorLight");
+
+    window.addEventListener("pointermove", (e) => {
+      document.documentElement.style.setProperty("--cursor-x", `${e.clientX}px`);
+      document.documentElement.style.setProperty("--cursor-y", `${e.clientY}px`);
+      if (cursorLight) cursorLight.style.opacity = "1";
+    });
+
+    window.addEventListener("pointerleave", () => {
+      if (cursorLight) cursorLight.style.opacity = "0";
+    });
+  </script>
+</body>
+</html>
