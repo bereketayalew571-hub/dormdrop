@@ -6,8 +6,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const DATA_FILE = path.join(__dirname, 'orders-data.json');
 
-app.use(express.json({ limit: '25mb' }));
-app.use(express.urlencoded({ extended: true, limit: '25mb' }));
+app.use(express.json({ limit: '35mb' }));
+app.use(express.urlencoded({ extended: true, limit: '35mb' }));
 app.use(express.static(__dirname));
 
 function createDefaultStore() {
@@ -45,7 +45,11 @@ function readStore() {
 }
 
 function writeStore(store) {
-  fs.writeFileSync(DATA_FILE, JSON.stringify(store, null, 2), 'utf8');
+  try {
+    fs.writeFileSync(DATA_FILE, JSON.stringify(store, null, 2), 'utf8');
+  } catch (err) {
+    console.error('Error writing store:', err);
+  }
 }
 
 function generateOrderId(existingOrders) {
@@ -172,8 +176,8 @@ app.post('/api/orders/:id/pay', (req, res) => {
 
   order.paymentMethod = String(paymentMethod).trim();
   order.paidAmount = amountNum;
-  order.receiptDataUrl = receiptDataUrl;
-  order.receiptName = receiptName ? String(receiptName) : 'receipt';
+  order.receiptDataUrl = String(receiptDataUrl);
+  order.receiptName = receiptName ? String(receiptName) : 'receipt.jpg';
   order.status = 'PENDING_APPROVAL';
   order.updatedAt = new Date().toISOString();
 
@@ -196,7 +200,6 @@ app.post('/api/orders/:id/status', (req, res) => {
     return res.status(400).json({ ok: false, error: 'Invalid status value' });
   }
 
-  // Enforce lock: once APPROVED, an order cannot be moved to REJECTED
   if (order.status === 'APPROVED' && nextStatus === 'REJECTED') {
     return res.status(400).json({
       ok: false,
