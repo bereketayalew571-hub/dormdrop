@@ -1146,6 +1146,7 @@
     const STORAGE_KEY = "dormdrop_orders_v1";
     const HISTORY_KEY = "dormdrop_order_history_v1";
     const LAST_ID_KEY = "dormdrop_last_order_id_v1";
+    const RECEIPT_MAP_KEY = "dormdrop_receipts_v1";
     const cursorLight = document.getElementById("cursorLight");
 
     window.addEventListener("pointermove", (e) => {
@@ -1182,6 +1183,23 @@
       }, 1400);
     }
 
+    function loadReceiptMap() {
+      try {
+        return JSON.parse(localStorage.getItem(RECEIPT_MAP_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveReceiptToMap(orderId, payload) {
+      if (!orderId) return;
+      try {
+        const map = loadReceiptMap();
+        map[String(orderId).toUpperCase()] = payload;
+        localStorage.setItem(RECEIPT_MAP_KEY, JSON.stringify(map));
+      } catch {}
+    }
+
     function loadLocalOrders() {
       try {
         return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -1191,7 +1209,9 @@
     }
 
     function saveLocalOrders(orders) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+      } catch {}
     }
 
     function loadHistory() {
@@ -1210,8 +1230,10 @@
     function syncHistoryRecord(orderObj) {
       const history = loadHistory();
       const updated = [orderObj, ...history.filter((item) => item.id !== orderObj.id)];
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
-      localStorage.setItem(LAST_ID_KEY, orderObj.id);
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
+        localStorage.setItem(LAST_ID_KEY, orderObj.id);
+      } catch {}
     }
 
     function deleteHistoryOrder(orderId) {
@@ -1234,6 +1256,28 @@
       return `${(Number(num) || 0).toFixed(2)} ETB`;
     }
 
+    function compressImageFile(file, maxWidth = 1000, quality = 0.78) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = () => resolve(reader.result);
+          img.src = reader.result;
+        };
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(file);
+      });
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
     let selectedOrderId = (urlParams.get("orderId") || localStorage.getItem(LAST_ID_KEY) || "").trim().toUpperCase();
     let currentOrder = null;
@@ -1242,7 +1286,7 @@
     let lastApprovedOrderId = "";
     let justSubmittedOrderId = "";
 
-    document.getElementById("receiptInput").addEventListener("change", (e) => {
+    document.getElementById("receiptInput").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       const preview = document.getElementById("receiptImgPreview");
       document.getElementById("formError").textContent = "";
@@ -1255,34 +1299,39 @@
         return;
       }
 
-      receiptFileName = file.name || "receipt";
-      const reader = new FileReader();
-      reader.onload = () => {
-        receiptBase64 = reader.result;
+      receiptFileName = file.name || "receipt.jpg";
+      receiptBase64 = await compressImageFile(file);
+      if (receiptBase64) {
         preview.src = receiptBase64;
         preview.style.display = "block";
-      };
-      reader.readAsDataURL(file);
+      }
     });
 
     function findLocalOrder(id) {
       if (!id) return null;
+      const receiptMap = loadReceiptMap();
+      const savedReceipt = receiptMap[String(id).toUpperCase()];
       const fromOrders = loadLocalOrders().find((o) => String(o.id).toUpperCase() === id.toUpperCase());
-      if (fromOrders) return fromOrders;
-      return loadHistory().find((o) => String(o.id).toUpperCase() === id.toUpperCase()) || null;
+      const base = fromOrders || loadHistory().find((o) => String(o.id).toUpperCase() === id.toUpperCase()) || null;
+      if (!base) return null;
+      return savedReceipt ? { ...base, ...savedReceipt } : base;
     }
 
     function mergeWithLocalReceiptState(serverOrder, localFallback) {
       if (!serverOrder) return localFallback;
-      const merged = { ...localFallback, ...serverOrder };
+      const receiptMap = loadReceiptMap();
+      const savedReceipt = receiptMap[String(serverOrder.id || localFallback?.id || "").toUpperCase()] || {};
+      const merged = { ...localFallback, ...savedReceipt, ...serverOrder };
+
+      const hasSavedReceipt = Boolean(savedReceipt.receiptDataUrl || savedReceipt.receiptName);
       const localHasReceipt = Boolean(localFallback && (localFallback.receiptDataUrl || localFallback.receiptName));
       const serverHasReceipt = Boolean(serverOrder.receiptDataUrl || serverOrder.receiptName);
 
-      if (localHasReceipt && !serverHasReceipt) {
-        merged.receiptDataUrl = localFallback.receiptDataUrl;
-        merged.receiptName = localFallback.receiptName;
-        merged.paidAmount = serverOrder.paidAmount || localFallback.paidAmount;
-        merged.paymentMethod = serverOrder.paymentMethod || localFallback.paymentMethod;
+      if (!serverHasReceipt && (hasSavedReceipt || localHasReceipt)) {
+        merged.receiptDataUrl = savedReceipt.receiptDataUrl || localFallback.receiptDataUrl;
+        merged.receiptName = savedReceipt.receiptName || localFallback.receiptName;
+        merged.paidAmount = serverOrder.paidAmount || savedReceipt.paidAmount || localFallback.paidAmount;
+        merged.paymentMethod = serverOrder.paymentMethod || savedReceipt.paymentMethod || localFallback.paymentMethod;
       }
 
       const localStatus = String(localFallback?.status || "").toUpperCase();
@@ -1475,6 +1524,12 @@
         return;
       }
 
+      const fileInput = document.getElementById("receiptInput");
+      if (!receiptBase64 && fileInput.files && fileInput.files[0]) {
+        receiptFileName = fileInput.files[0].name || "receipt.jpg";
+        receiptBase64 = await compressImageFile(fileInput.files[0]);
+      }
+
       if (!receiptBase64) {
         errEl.textContent = "እባክዎ የክፍያ ደረሰኝ ፎቶ (Receipt) ሳያስገቡ Order ማለት አይችሉም።";
         return;
@@ -1490,6 +1545,13 @@
 
       errEl.textContent = "";
       justSubmittedOrderId = order.id;
+
+      saveReceiptToMap(order.id, {
+        paymentMethod: method,
+        paidAmount: amount,
+        receiptDataUrl: receiptBase64,
+        receiptName: receiptFileName
+      });
 
       let finalOrder = {
         ...order,
@@ -1555,7 +1617,7 @@
     });
 
     window.addEventListener("storage", (e) => {
-      if (e.key === STORAGE_KEY || e.key === HISTORY_KEY) renderPaymentView();
+      if (e.key === STORAGE_KEY || e.key === HISTORY_KEY || e.key === RECEIPT_MAP_KEY) renderPaymentView();
     });
     setInterval(renderPaymentView, 2500);
 
