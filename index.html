@@ -102,6 +102,7 @@
       display: grid;
       place-items: center;
       box-shadow: 0 0 16px rgba(245, 158, 11, 0.22);
+      flex-shrink: 0;
     }
 
     .brand-title-wrap {
@@ -299,6 +300,7 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       box-shadow: 0 6px 20px var(--gold-glow);
     }
@@ -312,6 +314,9 @@
       border-radius: 9px;
       border: 1px solid var(--border-muted);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .btn-cta-dark:hover {
@@ -477,6 +482,121 @@
       place-items: center;
       flex-shrink: 0;
       margin-top: 1px;
+    }
+
+    /* Mobile-only overrides (Desktop stays 100% untouched) */
+    @media (max-width: 640px) {
+      .cursor-light {
+        display: none;
+      }
+
+      .topbar-inner {
+        padding: 12px 14px;
+        gap: 10px;
+      }
+
+      .dd-badge {
+        width: 36px;
+        height: 36px;
+        font-size: 0.9rem;
+      }
+
+      .brand-name {
+        font-size: 1.1rem;
+      }
+
+      .top-nav {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .nav-btn {
+        text-align: center;
+        padding: 9px 8px;
+        font-size: 0.8rem;
+        min-height: 40px;
+        display: grid;
+        place-items: center;
+      }
+
+      .step-strip-wrap,
+      .live-sync-row {
+        padding: 0 14px;
+      }
+
+      .step-strip {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 8px 10px;
+        gap: 8px;
+      }
+
+      .step-strip::-webkit-scrollbar {
+        display: none;
+      }
+
+      .step-item {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 0.76rem;
+        padding: 5px 9px;
+      }
+
+      .main-container {
+        padding: 0 14px;
+        margin: 14px auto 44px;
+        gap: 18px;
+      }
+
+      .eyebrow-pill {
+        font-size: 0.7rem;
+        padding: 4px 10px;
+        margin-bottom: 12px;
+      }
+
+      .hero-heading {
+        font-size: 1.55rem;
+        line-height: 1.24;
+        margin-bottom: 12px;
+      }
+
+      .hero-subcopy {
+        font-size: 0.88rem;
+        margin-bottom: 16px;
+      }
+
+      .cta-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 9px;
+      }
+
+      .btn-cta-gold,
+      .btn-cta-dark {
+        width: 100%;
+        min-height: 44px;
+        font-size: 0.9rem;
+      }
+
+      .panel-card,
+      .guide-card {
+        padding: 16px;
+        border-radius: 14px;
+      }
+
+      .text-input {
+        font-size: 16px;
+        min-height: 44px;
+      }
+
+      .btn-tracker-submit {
+        min-height: 44px;
+        font-size: 0.9rem;
+      }
     }
   </style>
 </head>

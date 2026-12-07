@@ -100,6 +100,7 @@
       display: grid;
       place-items: center;
       box-shadow: 0 0 16px rgba(245, 158, 11, 0.22);
+      flex-shrink: 0;
     }
 
     .brand-title-wrap {
@@ -339,6 +340,104 @@
 
     .bullet-list strong {
       color: #e2e8f0;
+    }
+
+    /* Mobile-only overrides (Desktop stays 100% untouched) */
+    @media (max-width: 640px) {
+      .cursor-light {
+        display: none;
+      }
+
+      .topbar-inner {
+        padding: 12px 14px;
+        gap: 10px;
+      }
+
+      .dd-badge {
+        width: 36px;
+        height: 36px;
+        font-size: 0.9rem;
+      }
+
+      .brand-name {
+        font-size: 1.1rem;
+      }
+
+      .top-nav {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .nav-btn {
+        text-align: center;
+        padding: 9px 8px;
+        font-size: 0.8rem;
+        min-height: 40px;
+        display: grid;
+        place-items: center;
+      }
+
+      .step-strip-wrap {
+        padding: 0 14px;
+      }
+
+      .step-strip {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 8px 10px;
+        gap: 8px;
+      }
+
+      .step-strip::-webkit-scrollbar {
+        display: none;
+      }
+
+      .step-links {
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+
+      .step-item,
+      .live-sync-mini {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 0.76rem;
+        padding: 5px 9px;
+      }
+
+      .page-wrap {
+        padding: 0 14px;
+        margin: 16px auto 44px;
+      }
+
+      .about-hero-card,
+      .info-card {
+        padding: 18px 16px;
+        border-radius: 14px;
+      }
+
+      .about-hero-card {
+        margin-bottom: 14px;
+      }
+
+      .about-title {
+        font-size: 1.38rem;
+        margin-bottom: 10px;
+      }
+
+      .about-lead,
+      .info-text,
+      .bullet-list li {
+        font-size: 0.86rem;
+      }
+
+      .two-col-cards {
+        gap: 14px;
+      }
     }
   </style>
 </head>

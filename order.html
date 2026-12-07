@@ -100,6 +100,7 @@
       display: grid;
       place-items: center;
       box-shadow: 0 0 16px rgba(245, 158, 11, 0.22);
+      flex-shrink: 0;
     }
 
     .brand-title-wrap {
@@ -270,6 +271,9 @@
       color: var(--text-primary);
       font-size: 0.82rem;
       font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .back-home-btn:hover {
@@ -392,6 +396,119 @@
 
     .btn-next:hover {
       filter: brightness(1.06);
+    }
+
+    /* Mobile-only overrides (Desktop stays 100% untouched) */
+    @media (max-width: 640px) {
+      .cursor-light {
+        display: none;
+      }
+
+      .topbar-inner {
+        padding: 12px 14px;
+        gap: 10px;
+      }
+
+      .dd-badge {
+        width: 36px;
+        height: 36px;
+        font-size: 0.9rem;
+      }
+
+      .brand-name {
+        font-size: 1.1rem;
+      }
+
+      .top-nav {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .nav-btn {
+        text-align: center;
+        padding: 9px 8px;
+        font-size: 0.8rem;
+        min-height: 40px;
+        display: grid;
+        place-items: center;
+      }
+
+      .step-strip-wrap {
+        padding: 0 14px;
+      }
+
+      .step-strip {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 8px 10px;
+        gap: 8px;
+      }
+
+      .step-strip::-webkit-scrollbar {
+        display: none;
+      }
+
+      .step-links {
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+
+      .step-item,
+      .live-sync-mini {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 0.76rem;
+        padding: 5px 9px;
+      }
+
+      .page-wrap {
+        padding: 0 14px;
+        margin: 16px auto 44px;
+      }
+
+      .page-title {
+        font-size: 1.4rem;
+      }
+
+      .page-sub {
+        font-size: 0.86rem;
+      }
+
+      .back-home-btn {
+        width: 100%;
+        min-height: 42px;
+      }
+
+      .form-card {
+        padding: 16px;
+        border-radius: 14px;
+      }
+
+      .input,
+      .textarea {
+        font-size: 16px;
+      }
+
+      .textarea {
+        min-height: 130px;
+      }
+
+      .form-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 9px;
+      }
+
+      .btn-clear,
+      .btn-next {
+        width: 100%;
+        min-height: 44px;
+        font-size: 0.92rem;
+      }
     }
   </style>
 </head>
