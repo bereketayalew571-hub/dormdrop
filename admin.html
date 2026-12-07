@@ -336,6 +336,18 @@
       min-height: 18px;
     }
 
+    .admin-feedback-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #4ade80;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
     .admin-banner-card {
       background: linear-gradient(180deg, var(--bg-card-elevated) 0%, var(--bg-card) 100%);
       border: 1px solid var(--border-gold);
@@ -683,6 +695,64 @@
       border-radius: 8px;
       border: 1px solid var(--border-gold);
       display: block;
+      cursor: zoom-in;
+    }
+
+    .receipt-open-hint {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    /* Fullscreen Lightbox Modal for Receipt Photo */
+    .photo-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 10, 0.92);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .photo-lightbox.open {
+      display: flex;
+    }
+
+    .photo-lightbox-inner {
+      position: relative;
+      max-width: 96vw;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .photo-lightbox-img {
+      max-width: 92vw;
+      max-height: 82vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-gold);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .photo-lightbox-close {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #07090e;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 18px;
+      font-weight: 900;
+      font-size: 0.88rem;
+      cursor: pointer;
+      min-height: 40px;
     }
 
     /* Mobile-only overrides (Desktop stays 100% untouched) */
@@ -901,6 +971,8 @@
     </section>
 
     <section id="adminDashboardBox" style="display: none;">
+      <div id="adminFeedbackBanner" class="admin-feedback-banner"></div>
+
       <div class="admin-banner-card">
         <div>
           <div class="control-kicker-row">
@@ -958,6 +1030,14 @@
     </section>
   </main>
 
+  <!-- Fullscreen Receipt Image Modal -->
+  <div id="photoLightbox" class="photo-lightbox" onclick="closePhotoLightbox(event)">
+    <div class="photo-lightbox-inner" onclick="event.stopPropagation()">
+      <img id="photoLightboxImg" class="photo-lightbox-img" src="" alt="Full Receipt Photo" />
+      <button type="button" class="photo-lightbox-close" onclick="closePhotoLightbox()">ዝጋ (Close)</button>
+    </div>
+  </div>
+
   <script>
     const ADMIN_SECRET = "Uniquebeka@1998";
     const SESSION_KEY = "dormdrop_admin_unlocked";
@@ -975,6 +1055,26 @@
     window.addEventListener("pointerleave", () => {
       if (cursorLight) cursorLight.style.opacity = "0";
     });
+
+    function showAdminFeedback(msg) {
+      const banner = document.getElementById("adminFeedbackBanner");
+      if (!banner) return;
+      banner.textContent = msg;
+      banner.style.display = "block";
+    }
+
+    function openPhotoLightbox(src) {
+      if (!src) return;
+      const modal = document.getElementById("photoLightbox");
+      const img = document.getElementById("photoLightboxImg");
+      img.src = src;
+      modal.classList.add("open");
+    }
+
+    function closePhotoLightbox() {
+      const modal = document.getElementById("photoLightbox");
+      modal.classList.remove("open");
+    }
 
     const pwInput = document.getElementById("pwInput");
     const togglePwBtn = document.getElementById("togglePwBtn");
@@ -1065,6 +1165,7 @@
       try {
         const res = await fetch("/api/sample-orders", { method: "POST" });
         if (res.ok) {
+          showAdminFeedback("የናሙና ትዕዛዝ (Sample Order) ተጨምሯል።");
           await renderDashboard();
           return;
         }
@@ -1084,6 +1185,7 @@
       const current = readLocalOrders();
       current.unshift(sample);
       localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(current));
+      showAdminFeedback(`የናሙና ትዕዛዝ (${sample.id}) ተጨምሯል።`);
       await renderDashboard();
     }
 
@@ -1117,6 +1219,7 @@
         localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(local));
       }
 
+      showAdminFeedback(`ለትዕዛዝ ${orderId} ዋጋ (${fmt(prod + deliv)}) ተልኳል።`);
       await renderDashboard();
     }
 
@@ -1136,6 +1239,7 @@
         localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(local));
       }
 
+      showAdminFeedback(`ትዕዛዝ ${orderId} "የለም (UNAVAILABLE)" ተብሏል።`);
       await renderDashboard();
     }
 
@@ -1165,6 +1269,12 @@
         localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(local));
       }
 
+      if (nextStatus === "APPROVED") {
+        showAdminFeedback(`ትዕዛዝ ${orderId} ተቀባይነት አግኝቷል (APPROVED) — በደንበኛው ስልክ በ5 ደቂቃ ይደርሳል የሚል መልዕክት ይታያል።`);
+      } else if (nextStatus === "REJECTED") {
+        showAdminFeedback(`ትዕዛዝ ${orderId} ውድቅ ተደርጓል (REJECTED) — በደንበኛው ስልክ ተቀባይነት አላገኘም የሚል መልዕክት ይታያል።`);
+      }
+
       await renderDashboard();
     }
 
@@ -1179,6 +1289,7 @@
       } catch {}
 
       localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify([]));
+      showAdminFeedback("የቀኑ ሂሳብና ትዕዛዞች ተጸድተዋል (0.00 ETB)።");
       await renderDashboard();
     }
 
@@ -1298,7 +1409,8 @@
                          <div style="font-size: 0.82rem; color: var(--text-secondary);">
                            Method: <strong>${o.paymentMethod || "-"}</strong> | Paid: <strong>${fmt(o.paidAmount)}</strong>
                          </div>
-                         <img src="${o.receiptDataUrl}" alt="Receipt" class="receipt-img" />
+                         <img src="${o.receiptDataUrl}" alt="Receipt" class="receipt-img" onclick="openPhotoLightbox(this.src)" />
+                         <div class="receipt-open-hint">ሙሉ ለሙሉ ለማየት ፎቶውን ይጫኑ (Tap to view full)</div>
                        </div>`
                     : ""
                 }
